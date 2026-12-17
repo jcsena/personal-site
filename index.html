@@ -870,16 +870,24 @@ if (from && step - from.step >= 3 && m > from.m * .9) { quality(from.step); sett
 if (step === 5 || (clock > 6 && ++late < 2)) return;
 late = 0; from = from || { step, m }; quality(Math.min(5, step + (m > .045 ? 2 : 1)));
 }
+const freeze = () => { gl.bindBuffer(gl.ARRAY_BUFFER, simA); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(N * 6)); physics = false; };
+let rested = still;
+function settle() {
+const opening = intro < 1; if (rested || !physics || (opening ? age < 1.5 : quiet < 4)) return; rested = true;
+const a = new Float32Array(6 * 400); gl.bindBuffer(gl.ARRAY_BUFFER, simA); gl.getBufferSubData(gl.ARRAY_BUFFER, 0, a);
+let lost = 0; for (let i = 0; i < a.length; i += 6) if (!(Math.hypot(a[i], a[i + 1], a[i + 2]) < .5)) lost++;
+if (lost > (opening ? 200 : 40)) { console.error('Physics off', lost); freeze(); }
+}
 const row = new Uint8Array(4 * 4096), CHECK = [12, 60, 240]; let drawn = 0;
 function check() {
 let lo = 255, hi = 0; const w = Math.min(W, 4096);
 for (const y of [.3, .45, .6, .75, .9]) { gl.readPixels(0, Math.floor(H * y), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, row); for (let i = 0; i < w * 4; i += 4) { const v = Math.max(row[i], row[i + 1], row[i + 2]); if (v < lo) lo = v; if (v > hi) hi = v; } }
 if (hi > 3 && lo < 250) return;
 console.error('Blank picture', lo, hi); if (!physics) return plain();
-physics = deep = false; gl.bindBuffer(gl.ARRAY_BUFFER, simA); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(N * 6)); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); paintSky(); W = 0; CHECK.push(drawn + 12);
+deep = false; freeze(); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); paintSky(); W = 0; CHECK.push(drawn + 12);
 }
 let broken = 0;
-const safe = dt => { try { frame(dt); if (CHECK.includes(++drawn)) check(); broken = 0; } catch (e) { console.error(e); if (++broken > 2) plain(); } };
+const safe = dt => { try { frame(dt); if (CHECK.includes(++drawn)) check(); settle(); broken = 0; } catch (e) { console.error(e); if (++broken > 2) plain(); } };
 function loop(now) {
 if (dead) return; requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
 const raw = (now - last) / 1000 || .016; last = now; safe(Math.min(raw, .1)); adapt(raw);
