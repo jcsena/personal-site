@@ -70,10 +70,15 @@ li b{font-weight:560;font-size:1.16rem;letter-spacing:-.012em;color:var(--dim);t
 li span{font-size:.97rem;line-height:1.35;white-space:nowrap;color:var(--soft);opacity:0;transform:translateX(-8px);transition:opacity .16s ease,transform .16s ease}
 li.hot b{color:var(--sun);transition-duration:.12s}
 li.hot span{opacity:1;transform:none;transition:opacity .3s var(--out) .04s,transform .42s var(--out) .04s}
-.act{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
-.btn{display:inline-block;padding:14px 24px;border-radius:10px;text-decoration:none;font-weight:580;border:1px solid #4a5265;background:#0b0f18;transition:transform .14s var(--out),background-color .16s ease}
-.btn:active{transform:scale(.97)}
-.btn.main{background:var(--sun);border-color:var(--sun);color:#1b1203}
+.act{display:flex;justify-content:center;margin-top:36px}
+/* A small world lit from below, like the planet under it. Stardust lights its edge; under the pointer the sun comes up. */
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-block;padding:16px 30px;border-radius:99px;text-decoration:none;font-weight:580;color:var(--text);background:#080b13;box-shadow:inset 0 0 0 1px rgba(255,192,105,.5);transition:transform .14s var(--out),color .16s ease}
+.btn::before,.btn::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;opacity:0;transition:opacity .6s var(--out)}
+.btn::before{background:radial-gradient(90% 120% at 56% 128%,rgba(255,204,132,.98),rgba(255,128,84,.46) 40%,rgba(150,74,190,.22) 70%,transparent);box-shadow:inset 0 -1px 1px #ffe2b8,inset 0 0 0 1px rgba(255,192,105,.75)}
+.btn::after{background:radial-gradient(80% 150% at 56% 110%,#ffe3b5,#ffc069 46%,#f79a48);transition:opacity .16s ease}
+.btn.fed::before,.gone .btn::before{opacity:1}
+.btn:focus-visible{color:#1b1203}.btn:focus-visible::after{opacity:1}
+.btn:active{transform:scale(.97)}.btn:active,.btn.sun{color:#1b1203}.btn:active::after,.btn.sun::after{opacity:1}
 .copy.end p span{display:inline-block}
 /* Names that follow the star and its comets. */
 #names{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -93,7 +98,7 @@ li.hot span{opacity:1;transform:none;transition:opacity .3s var(--out) .04s,tran
 #index i::after{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleX(var(--go,0));transform-origin:0 50%}
 @media (hover:hover) and (pointer:fine){
 header nav a:hover,#index a:hover{color:var(--text)}
-.btn:hover{background:#1a2130}.btn.main:hover{background:#ffd294}.copy p a:hover{color:var(--sun)}
+.btn:hover{color:#1b1203}.btn:hover::after{opacity:1}.copy p a:hover{color:var(--sun)}
 }
 @media (max-height:760px) and (min-width:861px){
 .pin{padding-block:84px 76px}h2{font-size:clamp(2.6rem,5vw,4.6rem)}.copy p{margin-top:12px}ul{margin-top:14px}li{padding:.22em 0}
@@ -110,9 +115,11 @@ ul{position:relative;margin-top:14px;padding-bottom:3.1rem;display:flex;flex-wra
 li{display:block;padding:3px 0}li b{font-size:1.05rem}
 li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);width:100%;line-height:1.3}
 #index{padding:0;inset:auto 0 0}#index a{display:none}#index i{height:2px}
-.act{margin-top:24px}
+.act{margin-top:34px}
 }
-@media (max-width:360px){h1{font-size:2.2rem}}
+@media (max-width:360px){h1,.end h2{font-size:2.2rem}}
+/* A phone on its side: the closing words stay above the horizon. */
+@media (max-height:500px){[data-side=center] .pin{padding-top:72px}.end h2{font-size:2.5rem}.copy.end p{margin-top:4px}.act{margin-top:20px}.btn{padding-block:13px}}
 /* Less motion: things fade instead of travelling. */
 .calm #sky{transition:opacity .2s var(--out)}
 .calm .ln>span,.calm .on .ln>span{transform:none;transition:none}
@@ -257,7 +264,7 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
   <div class="pin"><div class="copy end">
     <h2><span class="ln"><span>Have a system to design?</span></span></h2>
     <p><span>Remote, worldwide (UTC-5).</span> <span>In Spanish and English.</span></p>
-    <div class="act"><a class="btn main" href="https://www.linkedin.com/in/iamjuliosena/">Message me on LinkedIn</a></div>
+    <div class="act"><a class="btn" href="https://www.linkedin.com/in/iamjuliosena/">Message me on LinkedIn</a></div>
   </div></div>
 </section>
 </main>
@@ -473,9 +480,11 @@ put(c, w, a, r, k * lerp(.72, [.62, .26, .24, .50][v], Math.min(1, w * 2.2)), k 
 });
 },
 dawn(N, tall) {
-const R = 4, lim = tall ? .408 : .757, far = Math.PI * .62;
+const R = 4, lim = tall ? .408 : .757, far = Math.PI * .62, share = tall ? .17 : .13;
+const threads = tall ? [[.22, 5], [.27, 2], [.17, 3], [.33, 1.5], [-.12, 1.8], [-.22, 1.8], [-.34, 1]] : [[.22, 5], [.27, 3], [.17, 3], [.36, 2], [.48, 1.2], [-.20, 2], [-.33, 1.8], [-.48, 1]], sum = threads.reduce((a, b) => a + b[1], 0);
 return figure(N, (put, n, count) => {
-const air = n * .34;
+while (count() < n * share) { let k = 0, u = rnd() * sum; while (u > threads[k][1]) u -= threads[k++][1]; const l = .4 + .6 * rnd(); put(threads[k][0] + gauss() * .004, ((k * .618) % 1 - .5) * .9, (Math.floor(rnd() * 5) + rnd() * .22) / 5, 8 + rnd() * .999, l, l, l, (tall ? .0023 : .0034) + (tall ? .006 : .008) * Math.pow(rnd(), 6), null, 0); }
+const air = n * (share + .31);
 while (count() < air) { const a = (rnd() - .5) * 2 * far, nz = lim + gauss() * .010 - .004, s = Math.sqrt(1 - nz * nz), d = [Math.sin(a) * s, Math.cos(a) * s, nz]; if (rnd() > .22 + Math.exp(-Math.abs(a - .22) * 1.7)) continue; put(d[0] * R, d[1] * R, d[2] * R, 4 + rnd(), 1, 1, 1, .005 + .008 * Math.pow(rnd(), 4), d); }
 while (count() < n) {
 const q = Math.pow(rnd(), 1.5), nz = Math.min(.9999, lim - .012 + q * (1.012 - lim)), a = (rnd() - .5) * 2 * far, s = Math.sqrt(1 - nz * nz), d = [Math.sin(a) * s, Math.cos(a) * s, nz]; if (d[1] < -.1) continue;
@@ -495,7 +504,7 @@ const PLACE = `
 layout(location=0) in vec4 aP;layout(location=1) in vec4 aC;layout(location=2) in vec4 aM;
 layout(location=3) in vec4 bP;layout(location=4) in vec4 bC;layout(location=5) in vec4 bM;
 layout(location=6) in vec4 rn;layout(location=7) in vec3 off;layout(location=8) in vec3 vel;
-uniform int sA,sB,way;uniform vec4 orb[8];uniform float f,t,lim,hA[10],hB[10],bolt[8];uniform vec3 L;uniform float H;uniform vec3 hp;uniform float hr;
+uniform int sA,sB,way;uniform vec4 orb[8];uniform float f,t,lim,hA[10],hB[10],bolt[8];uniform vec3 L;uniform float H;uniform vec3 hp;uniform float hr;uniform vec4 dock;uniform vec3 feed;
 const float AZ6=1.75,AZ7=-2.05,AZ8=2.5;const vec3 SUN=vec3(1.,.66,.28);const float TAU=6.2831853;
 struct S{vec3 p;vec3 k;float s;float solid;};
 vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}
@@ -504,6 +513,27 @@ vec3 rz(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.y,s*p.x+c*
 vec3 lit(vec3 p,vec3 n,vec3 base,float amb,float dif,float rim){
 vec3 v=normalize(ro-p);float nv=dot(n,v),vis=smoothstep(-.03,.16,nv);
 return (base*(amb+dif*max(dot(n,L),0.))+vec3(.52,.72,1.1)*up(1.-max(nv,0.),3.2)*rim*(.35+.65*max(dot(n,L)+.35,0.)))*vis;}
+vec4 rim(float v,float l,float r){
+float b=TAU*.5*r;v=mod(v,4.*l+2.*b);vec2 n=vec2(0.,-1.);
+if(v<l)return vec4(-v,-r,n);v-=l;
+if(v<b){n=-vec2(sin(v/r),cos(v/r));return vec4(n*r-vec2(l,0.),n);}v-=b;
+if(v<2.*l)return vec4(v-l,r,-n);v-=2.*l;
+if(v<b){n=vec2(sin(v/r),cos(v/r));return vec4(n*r+vec2(l,0.),n);}
+return vec4(l+b-v,-r,n);}
+S dust(S o,vec4 a){
+const float LAND=.62;float w=fract(a.w+feed.x*.12),s=min(w/LAND,1.),turn=max(w-LAND,0.)/(1.-LAND),sn=sqrt(1.-lim*lim);s=mix(s,s*s,.60);
+vec3 d=ry(vec3(sin(a.x)*sn,cos(a.x)*sn,lim)*4.,AZ8)-ro;float z=dot(d,cw);
+vec2 lift=vec2(sin(a.x),cos(a.x)),p0=vec2(dot(d,cu),dot(d,cv))*foc/z+sh;
+float r=dock.w+.013,l=dock.z-dock.w,v0=a.x>0.?-l*(.62+a.y*.6):l+r*(1.0+a.y);
+vec4 e=rim(v0,l,r);vec2 to=vec2(e.w,-e.z),p3=dock.xy+e.xy;float gap=length(p3-p0);p0-=lift*rn.x*rn.x*.07;
+vec2 p1=p0+(lift+vec2(lift.y,-lift.x)*(a.y*1.1+.10*sin(t*.31+a.y*9.)))*gap*.48,p2=p3-to*gap*.5,A=mix(p0,p1,s),B=mix(p1,p2,s),C=mix(p2,p3,s),D=mix(A,B,s),E=mix(B,C,s),p=mix(D,E,s),q=normalize(E-D+1e-6);
+float twist=a.z*TAU+s*7.5-t*.55+a.y*11.,wide=.030*sin(3.14159*up(s,.62))+.006*(1.-s);
+p+=vec2(-q.y,q.x)*(cos(twist)*wide+(rn.y-.5)*.004);
+if(turn>0.){e=rim(v0+turn*(4.*l+TAU*r)*.94,l,r);p=dock.xy+e.xy+e.zw*((rn.y-.5)*.004+turn*turn*.050*sq(rn.z*rn.z)+.0022*sin(turn*31.-t*1.3+a.z*TAU));}
+float near=abs(a.x-.22),pulse=.42+1.2*up(.5+.5*sin(fract(a.w)*TAU*3.+a.y*23.),3.);
+vec3 col=mix(mix(vec3(.46,.32,1.25),vec3(1.25,.36,.50),fall(.50,.12,near)),vec3(1.40,.74,.30),max(smoothstep(.35,.95,s),fall(.14,.02,near)));
+o.k*=col*pulse*(.62+.38*sin(twist))*smoothstep(0.,.05,w)*(turn>0.?.62*fall(1.,.45,turn):1.)*fall(feed.y,feed.y-.07,w)*(lim<.6?1.25:1.55)*(1.+feed.z);
+z*=.93;o.s*=z/3.4;o.p=ro+cw*z+(cu*(p.x-sh.x)+cv*(p.y-sh.y))*z/foc;return o;}
 S shape(int id,vec4 a,vec4 c,vec4 m,float h){
 S o;o.p=a.xyz;o.k=c.rgb;o.s=c.a*.05;o.solid=0.;vec3 n=m.xyz;
 if(a.w>90.){o.k*=.5;return o;}
@@ -551,6 +581,7 @@ o.k=mix(o.k,max(dot(o.k,vec3(.5)),.02)*SUN*(a.w<5.?3.4:4.2),h*.95);}
 else{int i=int(a.x+.5);vec4 c4=orb[i];float u=t*c4.x+c4.y-a.y*(i<4?1.45:1.0);
 vec3 q=vec3(cos(u)*c4.z,sin(u*2.)*.16,sin(u)*c4.z*c4.w);q=rz(rx(q,a.x*.71+.3),a.x*1.37);
 vec3 sd=vec3(cos(a.z),sin(a.z),cos(a.z*2.+a.x));o.p=ry(q,AZ7)+sd*a.w*(1.+.5*sin(t+rn.x*9.));o.k=mix(o.k,dot(o.k,vec3(.55))*SUN*2.2,h*.9);o.s*=1.+h*.25;}}
+else if(id==8&&a.w>=8.)o=dust(o,vec4(a.xyz,a.w-8.));
 else if(id==8){
 vec3 q=a.xyz;float ang=atan(q.x,q.y),u=(ang-.22)*1.5,sun=exp(-u*u),wide=exp(-u*u*.16),nz=q.z/4.;
 if(a.w>=4.){float w=fract(a.w+t*.020),al=w*w*w;q*=1.+al*(lim<.6?.20:.115)*(.35+.65*wide);float e=exp(-al*7.);
@@ -784,6 +815,11 @@ let clock = query.has('s') ? 14 : 0, last = 0, age = 0, intro = still || query.h
 const heat = order.map(() => new Float32Array(10)), bolts = new Float32Array(8); let nextBolt = 2, bolted = -1;
 let n = N, physics = true, quiet = 0;
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, pow: 0, seen: false }, par = { x: 0, y: 0 }, rings = [{ x: 0, y: 0, t: -1 }, { x: 0, y: 0, t: -1 }]; let ringAt = 0, grip = 0, gripping = false, gripTimer = 0, kick = 0, go = [0, 0, 0];
+const dock = document.querySelector('#contact .btn'), feed = new Float32Array(3); let pulled = false;
+const box = () => { const r = dock.getBoundingClientRect(); return [((r.left + r.width / 2) / boxW * 2 - 1) * boxW / boxH, 1 - (r.top + r.height / 2) / boxH * 2, r.width / boxH, r.height / boxH]; };
+const byKey = () => { try { return dock.matches(':focus-visible'); } catch { return false; } };
+for (const [e, v] of [['pointerenter', () => true], ['pointerleave', byKey], ['focus', byKey], ['blur', () => false]]) dock.addEventListener(e, () => dock.classList.toggle('sun', pulled = v()));
+dock.addEventListener('pointerdown', e => { if (e.button || still) return; ptr.tx = ptr.x = e.clientX; ptr.ty = ptr.y = e.clientY; burst(); });
 const ease = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 addEventListener('pointermove', e => { ptr.tx = e.clientX; ptr.ty = e.clientY; if (!ptr.seen) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.seen = true; } }, { passive: true });
 cv.addEventListener('pointerdown', e => { if (e.button || still) return; ptr.tx = ptr.x = e.clientX; ptr.ty = ptr.y = e.clientY; ptr.seen = true; clearTimeout(gripTimer); gripTimer = setTimeout(() => { gripping = true; gripTimer = 0; }, 170); });
@@ -827,12 +863,13 @@ label(on === 1 && !jump && clock - held > 1.5 && Math.abs(gs - 1) < .12, { ...vi
 const k = 1 - Math.exp(-dt * 16), ox = ptr.x, oy = ptr.y; ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; const vx = (ptr.x - ox) / boxH / Math.max(dt, .004), vy = (ptr.y - oy) / boxH / Math.max(dt, .004); ptr.pow = Math.min(1.6, Math.hypot(vx, vy) * 1.4);
 const pr = ray(ptr.x, ptr.y), pv = V.add(cu.map(v => v * clamp(vx, -3, 3) * 15), cvv, -clamp(vy, -3, 3) * 15); rings.forEach(r => { if (r.t >= 0 && (r.t += dt) > 2.2) r.t = -1; });
 grip = gripping ? Math.min(1, grip + dt / 1.25) : Math.max(0, grip - dt / .16); const HH = ease(grip), depth = d / Math.max(.2, V.dot(pr, cw)), hp = V.add(ro, pr, depth), L = norm(V.add(V.add(cu.map(v => v * (sh[0] < 0 ? .62 : -.62)), cvv, .52), cw, -.42));
-const common = { ro, cu, cv: cvv, cw, foc, asp, sh, sA: FA, sB: FB, way: A, orb: orbF, f, t: clock, lim: LIM, hA: heat[FA], hB: heat[FB], bolt: bolts, L, H: HH, hp, hr: d * .20 };
+const fed = end > .8 && on === LAST; if (end) { feed[1] = still ? 1.07 : clamp(feed[1] + dt * (fed ? .40 : -1.6), 0, 1.07); feed[2] += ((pulled ? 1 : 0) - feed[2]) * (1 - Math.exp(-dt * 7)); feed[0] += dt * (still ? .5 : 1 + feed[2] * 1.4); dock.classList.toggle('fed', feed[1] > .6); } else feed[1] = 0;
+const common = { dock: end ? box() : [0, -2, .2, .05], feed, ro, cu, cv: cvv, cw, foc, asp, sh, sA: FA, sB: FB, way: A, orb: orbF, f, t: clock, lim: LIM, hA: heat[FA], hB: heat[FB], bolt: bolts, L, H: HH, hp, hr: d * .20 };
 gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
 bindParticles(fig, fig2);
 quiet = intro < 1 || gripping || grip > 0 || kick || ptr.pow > .004 || rings[0].t >= 0 || rings[1].t >= 0 ? 0 : quiet + dt;
 if (!still && dt > 0 && physics && quiet < 5) {
-gl.useProgram(Q.sim.p); const w = r => r.t < 0 ? [0, 0, 1, 0] : [...ray(r.x, r.y), r.t + .001]; set(Q.sim, { ...common, pr, pv, dt, pp: gripping ? 0 : ptr.pow, kick, w0: w(rings[0]), w1: w(rings[1]) }); kick = 0;
+gl.useProgram(Q.sim.p); const w = r => r.t < 0 ? [0, 0, 1, 0] : [...ray(r.x, r.y), r.t + .001]; set(Q.sim, { ...common, pr, pv, dt, pp: gripping ? 0 : ptr.pow * (1 - feed[2] * .8), kick, w0: w(rings[0]), w1: w(rings[1]) }); kick = 0;
 gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, simB); gl.enable(gl.RASTERIZER_DISCARD); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, n); gl.endTransformFeedback(); gl.disable(gl.RASTERIZER_DISCARD); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
 [simA, simB] = [simB, simA]; attr(7, simA, 3, gl.FLOAT, false, 24, 0); attr(8, simA, 3, gl.FLOAT, false, 24, 12);
 }
