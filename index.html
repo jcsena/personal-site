@@ -113,7 +113,8 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
 .act{margin-top:24px}
 }
 @media (max-width:360px){h1{font-size:2.2rem}}
-/* Still figures, for devices that ask for less motion. */
+/* Less motion: things fade instead of travelling. */
+.calm #sky{transition:opacity .2s var(--out)}
 .calm .ln>span,.calm .on .ln>span{transform:none;transition:none}
 .calm .copy>*,.calm .copy p,.calm .copy ul,.calm .act{transform:none!important;transition:opacity .2s ease!important}
 .calm section:not(.on) .copy{opacity:0}.calm .copy{transition:opacity .2s ease}
@@ -142,7 +143,7 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
     <h1><span class="ln"><span>I design systems</span></span> <span class="ln"><span class="cool">and still write the code.</span></span></h1>
     <p>Software architect with 15 years in software.</p>
     <p class="hint">Scroll to travel through what I work with. <span>Press and hold anywhere to collapse the stars.</span></p>
-    <button id="motion" type="button" hidden>Play the animations</button>
+    <button id="motion" type="button" hidden>Play the full animation</button>
   </div></div>
 </section>
 
@@ -655,7 +656,7 @@ const query = new URLSearchParams(location.search), less = matchMedia('(prefers-
 const keep = { get: () => { try { return localStorage.getItem('motion'); } catch { return null; } }, set: v => { try { localStorage.setItem('motion', v); } catch { location.search = '?motion=' + v; } } };
 const still = less && (query.get('motion') || keep.get()) !== 'on', button = document.getElementById('motion');
 if (still) document.body.classList.add('calm');
-if (less) { button.hidden = false; if (!still) button.textContent = 'Stop the animations'; button.onclick = () => { keep.set(still ? 'on' : 'off'); location.reload(); }; }
+if (less) { button.hidden = false; if (!still) button.textContent = 'Use less motion'; button.onclick = () => { keep.set(still ? 'on' : 'off'); location.reload(); }; }
 const secs = $('section'), items = secs.map(s => $('li', s)), links = $('#index a');
 const NAME = 9, LAST = secs.length - 1;
 const FIG = [0, 7, 1, 2, 3, 4, 5, 6, 8, 9], PARTS = { 4: [[0], [1], [2], [6], [3], [4], [5]], 7: [[0], [1, 2, 3, 4], [6], [7], [0, 5], [6, 7]] };
@@ -714,7 +715,8 @@ const free = r => { gl.deleteTexture(r.t); gl.deleteFramebuffer(r.f); if (r.d) g
 free(target(4, 4, true)); { const r = target(4, 4, true); deep = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; free(r); }
 const V = { x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], add: (a, b, k = 1) => a.map((v, i) => v + b[i] * k), dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
 /* ---------- Particles ---------- */
-const phone = Math.min(innerWidth, innerHeight) < 620, few = (navigator.hardwareConcurrency || 8) <= 4, FULL = phone ? 64000 : 170000, N = +query.get('n') || (phone ? few ? 44000 : 64000 : few || touch ? 100000 : 170000);
+const phone = Math.min(innerWidth, innerHeight) < 620, few = (navigator.hardwareConcurrency || 8) <= 4 && !/iPhone|iPad/.test(navigator.userAgent), // every iPhone says it has 4 cores
+FULL = phone ? 64000 : 170000, N = +query.get('n') || (phone ? few ? 44000 : 64000 : few || touch ? 100000 : 170000);
 let tall = innerWidth / innerHeight < .82;
 const Q = {}; for (const k in GLSL) Q[k] = prog(GLSL[k]);
 const order = ['galaxy', 'panels', 'flow', 'saturn', 'layers', 'phone', 'cloud', 'comets', 'dawn', 'name'], figs = [];
@@ -784,13 +786,13 @@ let n = N, physics = true, quiet = 0;
 const ptr = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, pow: 0, seen: false }, par = { x: 0, y: 0 }, rings = [{ x: 0, y: 0, t: -1 }, { x: 0, y: 0, t: -1 }]; let ringAt = 0, grip = 0, gripping = false, gripTimer = 0, kick = 0, go = [0, 0, 0];
 const ease = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 addEventListener('pointermove', e => { ptr.tx = e.clientX; ptr.ty = e.clientY; if (!ptr.seen) { ptr.x = e.clientX; ptr.y = e.clientY; ptr.seen = true; } }, { passive: true });
-cv.addEventListener('pointerdown', e => { if (e.button) return; ptr.tx = ptr.x = e.clientX; ptr.ty = ptr.y = e.clientY; ptr.seen = true; clearTimeout(gripTimer); gripTimer = setTimeout(() => { gripping = true; gripTimer = 0; }, 170); });
+cv.addEventListener('pointerdown', e => { if (e.button || still) return; ptr.tx = ptr.x = e.clientX; ptr.ty = ptr.y = e.clientY; ptr.seen = true; clearTimeout(gripTimer); gripTimer = setTimeout(() => { gripping = true; gripTimer = 0; }, 170); });
 const letGo = tap => { if (gripTimer) { clearTimeout(gripTimer); gripTimer = 0; if (tap) burst(); } else if (gripping) { gripping = false; if (tap && grip > .25) { kick = 1.1 * grip; burst(); } } };
 const burst = () => { rings[ringAt ^= 1] = { x: ptr.x, y: ptr.y, t: 0 }; };
 addEventListener('pointerup', () => letGo(true)); addEventListener('pointercancel', () => letGo(false)); addEventListener('blur', () => letGo(false));
 cv.addEventListener('contextmenu', e => { if (gripping) e.preventDefault(); });
 secs.forEach((s, i) => items[i].forEach((li, k) => { li.addEventListener('pointerenter', () => { if (on === i) hover = k; }); li.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover = -1; }); }));
-addEventListener('scroll', () => { if (touch) hover = -1; if (still) requestAnimationFrame(calm); }, { passive: true });
+addEventListener('scroll', () => { if (touch) hover = -1; if (still) calm(); }, { passive: true });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const i = secs.findIndex(s => '#' + s.id === a.getAttribute('href')); if (i < 0) return; e.preventDefault(); history.replaceState(null, '', i ? '#' + secs[i].id : location.pathname + location.search); const from = Math.round(gs); intro = 1; scrollTo(0, tops[i]); if (still) return calm(); if (from !== i) { jump = { from, to: i, f: 0 }; show(-1); } });
 function bindParticles(a, b) {
 gl.bindVertexArray(va); [a, b].forEach((s, k) => { attr(k * 3, s[0], 4); attr(k * 3 + 1, s[1], 4, gl.UNSIGNED_BYTE, true); attr(k * 3 + 2, s[2], 4, gl.BYTE, true); });
@@ -800,19 +802,21 @@ const additive = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); };
 function frame(dt) {
 clock += dt; size(); const asp = W / H, here = where(); let A, B, f;
 /* Which two figures, and how far between them */
-if (intro < 1) { age += dt; if (scrollY > 30) age = Math.max(age, 1.7); f = clamp((age - 1.7) / 1.75); if (f >= 1 || scrollY > vh) { intro = 1; gs = here.g; } A = NAME; B = 0; show(0); speed = 0; }
+if (still) { A = B = gs; f = speed = 0; show(gs); }
+else if (intro < 1) { age += dt; if (scrollY > 30) age = Math.max(age, 1.7); f = clamp((age - 1.7) / 1.75); if (f >= 1 || scrollY > vh) { intro = 1; gs = here.g; } A = NAME; B = 0; show(0); speed = 0; }
 else if (jump) { jump.f += dt / 1.6; f = clamp(jump.f); A = jump.from; B = jump.to; gs = B; if (f > .62) show(B); if (f >= 1) jump = null; }
 else { const was = gs; gs += (here.g - gs) * (1 - Math.exp(-dt * 8)); if (Math.abs(here.g - gs) < .0004) gs = here.g; speed = lerp(speed, Math.abs(gs - was) / Math.max(dt, .004), 1 - Math.exp(-dt * 9)); A = Math.min(LAST, Math.floor(gs)); f = gs - A; B = Math.min(LAST, A + 1); show(f < .16 ? A : f > (B === LAST ? .84 : .70) ? B : -1); }
 const FA = FIG[A], FB = FIG[B], fig = need(FA), fig2 = A === NAME && f <= 0 && !figs[FB] ? fig : need(FB), e = ease(f), mid = Math.sin(Math.PI * clamp(f)), end = A === LAST ? 1 : B === LAST ? e : 0;
 { const i = Math.floor(here.g), q = here.g - i; root.style.setProperty('--go', lerp(marks[i] || 0, marks[i + 1] ?? marks[i], q).toFixed(4)); }
 /* The skill under the light */
 const list = on >= 0 ? items[on] : null; hold = here.g < on ? 0 : here.g > on ? 1 : here.hold; if (list && list.length) light(hover >= 0 ? hover : Math.min(list.length - 1, Math.floor(hold * list.length * .999)));
-const parts = on >= 0 && lit >= 0 ? (PARTS[FIG[on]] || [])[lit] || [lit] : []; heat.forEach((h, i) => { for (let k = 0; k < 10; k++) { const want = on >= 0 && i === FIG[on] && parts.includes(k) ? 1 : 0; h[k] += (want - h[k]) * (1 - Math.exp(-dt * (want ? 7 : 4.5))); if (still) h[k] = want; } });
-for (let k = 0; k < 8; k++) bolts[k] *= Math.exp(-dt * 5.5); if (FA === 6 || FB === 6) { if (clock > nextBolt) { const k = Math.floor(rnd() * 7); bolts[k] = 1; bolted = k; nextBolt = clock + (rnd() < .35 ? .09 : .5 + rnd() * 1.5); } }
+const parts = on >= 0 && lit >= 0 ? (PARTS[FIG[on]] || [])[lit] || [lit] : []; heat.forEach((h, i) => { for (let k = 0; k < 10; k++) { const want = on >= 0 && i === FIG[on] && parts.includes(k) ? 1 : 0; h[k] += (want - h[k]) * (1 - Math.exp(-dt * (want ? 7 : 4.5))); } });
+for (let k = 0; k < 8; k++) bolts[k] *= Math.exp(-dt * 5.5); if (!still && (FA === 6 || FB === 6)) { if (clock > nextBolt) { const k = Math.floor(rnd() * 7); bolts[k] = 1; bolted = k; nextBolt = clock + (rnd() < .35 ? .09 : .5 + rnd() * 1.5); } }
 /* Camera */
-const a = pose(A, A === Math.round(here.g) || here.g > A ? here.hold : 0), b = pose(B, here.g >= B ? here.hold : 0), c = a.map((v, i) => lerp(v, b[i], e)); if (A === NAME) c[0] = lerp(b[0], b[0], e);
+const a = pose(A, still ? .5 : A === Math.round(here.g) || here.g > A ? here.hold : 0), b = pose(B, still ? .5 : here.g >= B ? here.hold : 0), c = a.map((v, i) => lerp(v, b[i], e)); if (A === NAME) c[0] = lerp(b[0], b[0], e);
 c[2] *= 1 + .16 * mid * (A === NAME ? -.6 : 1);
 par.x += ((ptr.seen ? ptr.tx / boxW - .5 : 0) - par.x) * (1 - Math.exp(-dt * 3.2)); par.y += ((ptr.seen ? ptr.ty / boxH - .5 : 0) - par.y) * (1 - Math.exp(-dt * 3.2));
+if (still) par.x = par.y = 0;
 const near = 1 - end; cam = c; const az = c[0] + par.x * .30 * near + (still ? 0 : Math.sin(clock * .13) * .035 * near), el = clamp(c[1] + par.y * .20 * near, -.2, 1.2), d = c[2];
 const ro = [Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d], cw = norm(ro.map(v => -v)), cu = norm(V.x(cw, [0, 1, 0])), cvv = V.x(cu, cw);
 const part = vh / boxH, foc = 1.9 * part, sh = [(c[3] + (near < 1 ? -par.x * .10 * (1 - near) : 0)) * part, (c[4] + (near < 1 ? par.y * .06 * (1 - near) : 0)) * part + 1 - part], view = { ro, cu, cv: cvv, cw, foc, asp, sh };
@@ -893,13 +897,18 @@ if (dead) return; requestAnimationFrame(loop); if (document.hidden) { last = now
 const raw = (now - last) / 1000 || .016; last = now; safe(Math.min(raw, .1)); adapt(raw);
 }
 let idle = [], idleAt = 0; (function listen(t) { if (drawn || dead) return; if (idleAt && t) idle.push((t - idleAt) / 1000); idleAt = t || 0; requestAnimationFrame(listen); })();
-let shown = -1; function calm() { const h = where(), i = Math.round(h.g), n = items[i].length, k = n ? Math.min(n - 1, Math.floor((h.g < i ? 0 : h.hold) * n * .999)) : -1; if (i !== shown) { shown = i; cv.style.transition = 'opacity .2s ease'; cv.style.opacity = 0; setTimeout(() => { gs = i; show(i); safe(0); safe(0); cv.style.opacity = 1; }, 200); } else if (hover < 0 && k !== lit) safe(0); }
+const closest = g => Math.floor(g + .7); let want = -1, fading = false;
+function calm() {
+want = closest(where().g); if (want === gs || fading) return; fading = true; cv.style.opacity = 0;
+setTimeout(() => { fading = false; gs = want; cv.style.opacity = 1; }, 200);
+}
 if (query.has('s')) { root.style.scrollBehavior = 'auto'; const i = +query.get('s'); scrollTo(0, i % 1 ? ends[Math.floor(i)] + (i % 1) * vh : tops[i] + (ends[i] - tops[i]) * (+query.get('h') || .5)); gs = where().g; }
 const begin = () => {
 if (dead) return; if (idle.length > 3) beat = clamp(idle.sort((a, b) => a - b)[idle.length >> 2], .008, .034);
 for (const k in Q) if (!finish(Q[k])) return plain();
 paintSky(); measure(); prepare(); need(intro < 1 ? NAME : FIG[Math.round(gs)]);
-if (still) { calm(); addEventListener('resize', () => safe(0)); } else requestAnimationFrame(t => { last = t; loop(t); });
+if (still) gs = closest(gs);
+requestAnimationFrame(t => { last = t; loop(t); });
 };
 const asked = performance.now(), wait = () => { const t = performance.now() - asked; (Object.values(Q).every(compiled) && (idle.length > 3 || t > 250)) || t > 15000 ? begin() : setTimeout(wait, 8); };
 Promise.race([document.fonts.load('650 100px "Mona Name"', 'Julio Señ'), new Promise(r => setTimeout(r, 1500))]).finally(wait);
