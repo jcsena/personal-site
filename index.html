@@ -143,7 +143,7 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
     <h1><span class="ln"><span>I design systems</span></span> <span class="ln"><span class="cool">and still write the code.</span></span></h1>
     <p>Software architect with 15 years in software.</p>
     <p class="hint">Scroll to travel through what I work with. <span>Press and hold anywhere to collapse the stars.</span></p>
-    <button id="motion" type="button" hidden>Play the full animation</button>
+    <button id="motion" type="button" hidden>Use less motion</button>
   </div></div>
 </section>
 
@@ -653,10 +653,10 @@ const $ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, cv = document.getElementById('sky');
 document.body.classList.replace('nojs', 'js');
 const query = new URLSearchParams(location.search), less = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
-const keep = { get: () => { try { return localStorage.getItem('motion'); } catch { return null; } }, set: v => { try { localStorage.setItem('motion', v); } catch { location.search = '?motion=' + v; } } };
-const still = less && (query.get('motion') || keep.get()) !== 'on', button = document.getElementById('motion');
+const keep = { get: () => { try { return localStorage.getItem('calm'); } catch { return null; } }, set: v => { try { localStorage.setItem('calm', v); } catch { location.search = '?calm=' + v; } } };
+const still = less && (query.get('calm') || keep.get()) === 'on', button = document.getElementById('motion');
 if (still) document.body.classList.add('calm');
-if (less) { button.hidden = false; if (!still) button.textContent = 'Use less motion'; button.onclick = () => { keep.set(still ? 'on' : 'off'); location.reload(); }; }
+if (less) { button.hidden = false; if (still) button.textContent = 'Play the full animation'; button.onclick = () => { keep.set(still ? 'off' : 'on'); location.reload(); }; }
 const secs = $('section'), items = secs.map(s => $('li', s)), links = $('#index a');
 const NAME = 9, LAST = secs.length - 1;
 const FIG = [0, 7, 1, 2, 3, 4, 5, 6, 8, 9], PARTS = { 4: [[0], [1], [2], [6], [3], [4], [5]], 7: [[0], [1, 2, 3, 4], [6], [7], [0, 5], [6, 7]] };
