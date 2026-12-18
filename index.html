@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Julio Seña, software architect</title>
-<meta name="description" content="Software architect who designs systems and still writes the code. AI agents, architecture, backend, data, web, mobile and cloud.">
+<meta name="description" content="Software architect who designs systems and still writes the code. Agentic AI, LLMs, architecture, backend, data, web, mobile and cloud.">
 <meta name="theme-color" content="#05070c">
 <link rel="expect" href="#agents" blocking="render">
 <link rel="canonical" href="https://juliosena.com/">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://juliosena.com/">
 <meta property="og:title" content="Julio Seña, software architect">
-<meta property="og:description" content="Software architect who designs systems and still writes the code. AI agents, architecture, backend, data, web, mobile and cloud.">
+<meta property="og:description" content="Software architect who designs systems and still writes the code. Agentic AI, LLMs, architecture, backend, data, web, mobile and cloud.">
 <meta property="og:image" content="https://juliosena.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -81,8 +81,6 @@ li.hot span{opacity:1;transform:none;transition:opacity .3s var(--out) .04s,tran
 .btn:active{transform:scale(.97)}.btn:active,.btn.sun{color:#1b1203}.btn:active::after,.btn.sun::after{opacity:1}
 .copy.end p span{display:inline-block}
 /* Names that follow the star and its comets. */
-#names{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-#names i{position:absolute;left:0;top:0;font-style:normal;font-weight:560;font-size:.92rem;line-height:1.2;white-space:nowrap;color:var(--text);text-shadow:0 0 3px #05070c,0 1px 10px #05070c;opacity:0;transition:opacity .28s ease;will-change:transform}
 /* Text arrives line by line and leaves faster than it came. */
 .js .ln>span{transform:translateY(112%);transition:transform .22s ease-in}
 .js .copy p,.js .copy ul,.js .act{opacity:0;transform:translateY(14px);transition:opacity .2s ease,transform .2s ease}
@@ -127,7 +125,7 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
 .calm section:not(.on) .copy{opacity:0}.calm .copy{transition:opacity .2s ease}
 .calm li span,.calm li.hot span{transform:none;transition:opacity .15s ease}
 .calm .btn:active{transform:none}
-.gone #sky,.gone #names,.gone .hint span,.calm .hint span{display:none}
+.gone #sky,.gone .hint span,.calm .hint span{display:none}
 .gone #motion{display:none}
 @media (min-width:861px){.gone li.hot b{color:var(--text)}}</style>
 </head>
@@ -142,8 +140,6 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
   </nav>
 </header>
 
-<div id="names" aria-hidden="true"><i>Orca</i><i>Claude Code</i><i>Codex</i><i>pi</i><i>Gemini</i></div>
-
 <main>
 <section id="top" class="on" data-side="left">
   <div class="pin"><div class="copy hero">
@@ -156,15 +152,15 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
 
 <section id="agents" data-side="right">
   <div class="pin"><div class="copy">
-    <h2><span class="ln"><span>AI agents</span></span></h2>
-    <p>Agents help me build and review software, orchestrated with <a href="https://orca.dev/">Orca</a>.</p>
+    <h2><span class="ln"><span>Agentic AI</span></span></h2>
+    <p>I orchestrate AI agents and LLMs to design, build and review software.</p>
     <ul>
-      <li><b>Orchestration</b><span>Several agents on one project, in parallel.</span></li>
-      <li><b>Claude Code, Codex, pi, Gemini</b><span>Coding and code review.</span></li>
+      <li><b>Multi-agent orchestration</b><span>Several agents on one codebase, in parallel.</span></li>
+      <li><b>LLMs</b><span>Coding, code review and automation.</span></li>
       <li><b>RAG</b><span>Memory for the agents I build Goaly with.</span></li>
       <li><b>MCP and tool calling</b><span>Tools the agents can use.</span></li>
       <li><b>Directing agents</b><span>I set the goal, the patterns and the limits.</span></li>
-      <li><b>Agent environments</b><span>Rules and skills for each project.</span></li>
+      <li><b>Context engineering</b><span>Rules and skills for each project.</span></li>
     </ul>
   </div></div>
 </section>
@@ -270,7 +266,7 @@ li span{white-space:normal;position:absolute;left:0;top:calc(100% - 2.6rem);widt
 </main>
 
 <nav id="index" aria-label="Skills">
-  <a href="#agents">AI agents</a><a href="#architecture">Architecture</a><a href="#backend">Backend</a><a href="#data">Data</a><a href="#web">Web</a><a href="#mobile">Mobile</a><a href="#cloud">Cloud</a><a href="#contact">Contact</a>
+  <a href="#agents">Agentic AI</a><a href="#architecture">Architecture</a><a href="#backend">Backend</a><a href="#data">Data</a><a href="#web">Web</a><a href="#mobile">Mobile</a><a href="#cloud">Cloud</a><a href="#contact">Contact</a>
   <i aria-hidden="true"></i>
 </nav>
 <script id="shapes">const TAU = Math.PI * 2;
@@ -794,22 +790,6 @@ let LIM; const horizon = () => { LIM = tall ? .408 : .757; const s = Math.sqrt(1
 addEventListener('resize', () => { const now = innerWidth / innerHeight < .82; if (now === tall) return; tall = now; horizon(); for (const i of [LAST, NAME]) if (figs[i]) { figs[i].forEach(b => gl.deleteBuffer(b)); figs[i] = null; } need(LAST); });
 const SPLAT = [.03, .034, .03, .034, .029, .019, .021, .022, .085, .02], SOLID = [0, 1, 0, 1, 1, 1, 1, 1, 1, 0]; // which figures hide what is behind them
 const ORB = [[.44, .2, 1.62, .74], [.39, 2.1, 1.42, .80], [.48, 3.9, 1.50, .70], [.41, 5.3, 1.66, .78], [.62, 1.0, 1.12, .8], [.55, 2.8, 1.28, .7], [.66, 4.4, 1.05, .8], [.58, 5.9, 1.20, .7]], orbF = new Float32Array(ORB.flat());
-const names = $('#names i'), nameW = []; const sizeNames = () => names.forEach((n, i) => nameW[i] = n.offsetWidth); document.fonts.ready.then(sizeNames); addEventListener('resize', sizeNames);
-const rot = { y: ([x, y, z], a) => [Math.cos(a) * x + Math.sin(a) * z, y, Math.cos(a) * z - Math.sin(a) * x], x: ([x, y, z], a) => [x, Math.cos(a) * y - Math.sin(a) * z, Math.sin(a) * y + Math.cos(a) * z], z: ([x, y, z], a) => [Math.cos(a) * x - Math.sin(a) * y, Math.sin(a) * x + Math.cos(a) * y, z] };
-const comet = (i, t) => { const [sp, ph, r, sq] = ORB[i], u = t * sp + ph; return rot.y(rot.z(rot.x([Math.cos(u) * r, Math.sin(u * 2) * .16, Math.sin(u) * r * sq], i * .71 + .3), i * 1.37), -2.05); };
-let held = -9;
-function label(active, v) { // A name gives way when it would touch another name, the star or the copy.
-const w = boxW, h = boxH, put = [], copy = active ? secs[1].querySelector('.copy').getBoundingClientRect() : null;
-names.forEach((el, i) => {
-if (!active) { el.style.opacity = 0; return; }
-const p = i ? comet(i - 1, clock) : [0, 0, 0], d = V.add(p, v.ro, -1), z = V.dot(d, v.cw), X = ((V.dot(d, v.cu) * v.foc / z + v.sh[0]) / v.asp + 1) * w / 2, Y = (1 - V.dot(d, v.cv) * v.foc / z - v.sh[1]) * h / 2, star = .30 * v.foc / z * h / 2;
-const x = i ? X + 14 : X - nameW[0] / 2, y = i ? Y - 26 : Y + star + 10, box = [x - 6, y - 4, x + nameW[i] + 6, y + 22];
-const hit = b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1];
-const clear = box[0] > 4 && box[2] < w - 4 && box[1] > 70 && !hit([copy.left - 12, copy.top - 8, copy.right, copy.bottom]) && !put.some(hit) && !(i && z > v.d && Math.hypot(X - put.cx, Y - put.cy) < star * 1.5);
-if (!i) { put.cx = X; put.cy = Y; } if (clear) put.push(box);
-el.style.opacity = clear ? 1 : 0; el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-});
-}
 /* ---------- State ---------- */
 let clock = query.has('s') ? 14 : 0, last = 0, age = 0, intro = still || query.has('s') || scrollY > 40 || location.hash.length > 1 ? 1 : 0, gs = where().g, speed = 0, jump = null, cam = null, lastRo = null, hold = 0;
 const heat = order.map(() => new Float32Array(10)), bolts = new Float32Array(8); let nextBolt = 2, bolted = -1;
@@ -857,8 +837,6 @@ const near = 1 - end; cam = c; const az = c[0] + par.x * .30 * near + (still ? 0
 const ro = [Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d], cw = norm(ro.map(v => -v)), cu = norm(V.x(cw, [0, 1, 0])), cvv = V.x(cu, cw);
 const part = vh / boxH, foc = 1.9 * part, sh = [(c[3] + (near < 1 ? -par.x * .10 * (1 - near) : 0)) * part, (c[4] + (near < 1 ? par.y * .06 * (1 - near) : 0)) * part + 1 - part], view = { ro, cu, cv: cvv, cw, foc, asp, sh };
 const ray = (x, y) => { const nx = (x / boxW * 2 - 1) * asp - sh[0], ny = 1 - y / boxH * 2 - sh[1]; return norm(V.add(V.add(cw.map(v => v * foc), cu, nx), cvv, ny)); };
-if (grip > .02) held = clock;
-label(on === 1 && !jump && clock - held > 1.5 && Math.abs(gs - 1) < .12, { ...view, d });
 /* Pointer, ripples and the hold */
 const k = 1 - Math.exp(-dt * 16), ox = ptr.x, oy = ptr.y; ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; const vx = (ptr.x - ox) / boxH / Math.max(dt, .004), vy = (ptr.y - oy) / boxH / Math.max(dt, .004); ptr.pow = Math.min(1.6, Math.hypot(vx, vy) * 1.4);
 const pr = ray(ptr.x, ptr.y), pv = V.add(cu.map(v => v * clamp(vx, -3, 3) * 15), cvv, -clamp(vy, -3, 3) * 15); rings.forEach(r => { if (r.t >= 0 && (r.t += dt) > 2.2) r.t = -1; });
